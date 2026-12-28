@@ -1,0 +1,29 @@
+name: Render Map Quiz Video
+on:
+  repository_dispatch:
+    types: [render_video]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg & Pillow
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install pillow
+      - name: Generate Silent MP4
+        run: |
+          python3 auto_quiz.py \
+            "${{ github.event.client_payload.question }}" \
+            "${{ github.event.client_payload.opt_a }}" \
+            "${{ github.event.client_payload.opt_b }}" \
+            "${{ github.event.client_payload.opt_c }}" \
+            "${{ github.event.client_payload.opt_d }}" \
+            "${{ github.event.client_payload.answer }}" \
+            "hp_map.png" "final.mp4"
+      - name: Upload Video Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendered-quiz-video
+          path: final.mp4
