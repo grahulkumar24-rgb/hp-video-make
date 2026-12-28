@@ -4,18 +4,30 @@ import subprocess
 import textwrap
 from PIL import Image, ImageDraw, ImageFont
 
-q_text, opt_a, opt_b, opt_c, opt_d, ans_key, map_img, out_mp4 = sys.argv[1:9]
+q_text, opt_a, opt_b, opt_c, opt_d, ans_key, _, out_mp4 = sys.argv[1:9]
 options = {"A": opt_a, "B": opt_b, "C": opt_c, "D": opt_d}
 
-# Automatically find any installed Hindi/Devanagari font on Ubuntu
+# 1. Auto-find Hindi font
 hindi_fonts = glob.glob("/usr/share/fonts/**/*Devanagari*.ttf", recursive=True) + \
               glob.glob("/usr/share/fonts/**/*Lohit*.ttf", recursive=True)
-
-if not hindi_fonts:
-    raise FileNotFoundError("No Hindi font found in /usr/share/fonts!")
-
 FONT_PATH = hindi_fonts[0]
 print("Using font:", FONT_PATH)
+
+# 2. Auto-find ANY uploaded map image (.jpg, .jpeg, .png) anywhere in the repo
+map_files = [
+    f for f in (
+        glob.glob("**/*.jpg", recursive=True) +
+        glob.glob("**/*.jpeg", recursive=True) +
+        glob.glob("**/*.png", recursive=True)
+    )
+    if f not in ("q.png", "a.png")
+]
+
+if not map_files:
+    raise FileNotFoundError("No map image (.jpg or .png) found anywhere in the repository!")
+
+map_img = map_files[0]
+print("Using map image:", map_img)
 
 def make_card(filename, show_ans=False):
     img = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
