@@ -1,4 +1,4 @@
-import os
+import glob
 import sys
 import subprocess
 import textwrap
@@ -7,9 +7,15 @@ from PIL import Image, ImageDraw, ImageFont
 q_text, opt_a, opt_b, opt_c, opt_d, ans_key, map_img, out_mp4 = sys.argv[1:9]
 options = {"A": opt_a, "B": opt_b, "C": opt_c, "D": opt_d}
 
-FONT_PATH = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
-if not os.path.exists(FONT_PATH):
-    FONT_PATH = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
+# Automatically find any installed Hindi/Devanagari font on Ubuntu
+hindi_fonts = glob.glob("/usr/share/fonts/**/*Devanagari*.ttf", recursive=True) + \
+              glob.glob("/usr/share/fonts/**/*Lohit*.ttf", recursive=True)
+
+if not hindi_fonts:
+    raise FileNotFoundError("No Hindi font found in /usr/share/fonts!")
+
+FONT_PATH = hindi_fonts[0]
+print("Using font:", FONT_PATH)
 
 def make_card(filename, show_ans=False):
     img = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
