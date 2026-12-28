@@ -1,24 +1,26 @@
+import os
 import sys
 import subprocess
 import textwrap
 from PIL import Image, ImageDraw, ImageFont
 
-# Usage: python3 auto_quiz.py "Question" "OptA" "OptB" "OptC" "OptD" "B" "hp_map.png" "final.mp4"
 q_text, opt_a, opt_b, opt_c, opt_d, ans_key, map_img, out_mp4 = sys.argv[1:9]
 options = {"A": opt_a, "B": opt_b, "C": opt_c, "D": opt_d}
+
+FONT_PATH = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
+if not os.path.exists(FONT_PATH):
+    FONT_PATH = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
 
 def make_card(filename, show_ans=False):
     img = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    font_q = ImageFont.truetype("NotoSansDevanagari-Bold.ttf", 48)
-    font_opt = ImageFont.truetype("NotoSansDevanagari-Bold.ttf", 42)
+    font_q = ImageFont.truetype(FONT_PATH, 48)
+    font_opt = ImageFont.truetype(FONT_PATH, 42)
 
-    # Top Question Box
     draw.rounded_rectangle([(60, 180), (1020, 520)], radius=25, fill=(15, 23, 42, 230))
     wrapped = "\n".join(textwrap.wrap(q_text, width=30))
     draw.multiline_text((100, 220), wrapped, font=font_q, fill="white", spacing=14)
 
-    # Bottom Options Box
     y = 1120
     for k, v in options.items():
         color = (22, 163, 74, 245) if (show_ans and k == ans_key) else (30, 41, 59, 230)
@@ -30,7 +32,6 @@ def make_card(filename, show_ans=False):
 make_card("q.png", False)
 make_card("a.png", True)
 
-# Renders a 12-second silent 1080x1920 MP4 (8s question zoom + 4s answer highlight)
 subprocess.run([
     "ffmpeg", "-y",
     "-loop", "1", "-t", "12", "-i", map_img,
