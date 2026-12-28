@@ -1,5 +1,25 @@
 name: Render Map Quiz Video
 on:
+  workflow_dispatch:
+    inputs:
+      question:
+        description: 'Quiz Question'
+        default: 'चंद्रा और भागा नदियाँ किस स्थान पर मिलती हैं?'
+      opt_a:
+        description: 'Option A'
+        default: 'शिपकी ला'
+      opt_b:
+        description: 'Option B'
+        default: 'तांदी'
+      opt_c:
+        description: 'Option C'
+        default: 'मिरथल'
+      opt_d:
+        description: 'Option D'
+        default: 'बड़ा भंगाल'
+      answer:
+        description: 'Correct Option (A/B/C/D)'
+        default: 'B'
   repository_dispatch:
     types: [render_video]
 
@@ -15,12 +35,12 @@ jobs:
       - name: Generate Silent MP4
         run: |
           python3 auto_quiz.py \
-            "${{ github.event.client_payload.question }}" \
-            "${{ github.event.client_payload.opt_a }}" \
-            "${{ github.event.client_payload.opt_b }}" \
-            "${{ github.event.client_payload.opt_c }}" \
-            "${{ github.event.client_payload.opt_d }}" \
-            "${{ github.event.client_payload.answer }}" \
+            "${{ github.event.inputs.question || github.event.client_payload.question }}" \
+            "${{ github.event.inputs.opt_a || github.event.client_payload.opt_a }}" \
+            "${{ github.event.inputs.opt_b || github.event.client_payload.opt_b }}" \
+            "${{ github.event.inputs.opt_c || github.event.client_payload.opt_c }}" \
+            "${{ github.event.inputs.opt_d || github.event.client_payload.opt_d }}" \
+            "${{ github.event.inputs.answer || github.event.client_payload.answer }}" \
             "hp_map.png" "final.mp4"
       - name: Upload Video Artifact
         uses: actions/upload-artifact@v4
